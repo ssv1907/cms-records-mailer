@@ -6,7 +6,10 @@
 [![MongoDB](https://img.shields.io/badge/MongoDB-8.0-green.svg)](https://mongodb.com)
 [![Whisper.cpp](https://img.shields.io/badge/Whisper.cpp-black.svg)](https://github.com/ggerganov/whisper.cpp)
 [![Llama.cpp](https://img.shields.io/badge/Llama.cpp-black.svg)](https://github.com/ggerganov/llama.cpp)
-Automated post-processing system for **Cisco Meeting Server (CMS)** video and audio conference recordings with fully local speech transcription and structured meeting summary (minutes) generation without sending data to cloud services.
+
+---
+
+Automated post-processing system for [**Cisco Meeting Server (CMS)**](https://www.cisco.com/c/en/us/products/conferencing/meeting-server/index.html) video and audio conference recordings with fully local speech transcription and structured meeting summary (minutes) generation without sending data to cloud services.
 
 ---
 
@@ -15,20 +18,26 @@ Automated post-processing system for **Cisco Meeting Server (CMS)** video and au
 - **Real-Time CDR Event Reception:** tracks recording start (`recordingStart`) and end (`recordingEnd`) events from CMS Call Bridge.
 - **Single-Pass Media Optimization (FFmpeg):** remuxes MP4 files with the `faststart` flag for instant online browser playback while simultaneously splitting the audio track into 15-minute WAV chunks (16 kHz, Mono).
 - **Local Speech Recognition (whisper.cpp):** sequential transcription of multi-hour meetings with timecode insertion.
-- **Map-Reduce Summary Generation (llama.cpp):** automatically splits long transcripts into semantic blocks and extracts key points, decisions, and action items using a local LLM (e.g., Gemma 2 9B). Flexible prompt configuration via `src/services/prompts.json` without restarting the server.
-- **Two-Stage Email Delivery (Nodemailer + Eta):**
-  1. Instant email with links to watch online and download the video immediately after recording completion.
-  2. Second email with git add .the generated AI minutes in the email body and the full transcript attached (`_transcript.txt`).
+- **Map-Reduce Summary Generation (llama.cpp):** automatically splits long transcripts into semantic blocks and extracts key points, decisions, and action items using a local LLM (e.g., Gemma 2 9B).
+- **Runtime AI Toggle (`AI: ON / OFF`):** Interactive switch in the top navigation bar allowing administrators to enable or disable local AI transcription and summarization on the fly without restarting the service. When toggled off, recordings still undergo `faststart` optimization and primary email delivery while skipping audio chunking and LLM processing.
+- **Smart Email Notifications (`Nodemailer` + `Eta`):**
+  - Immediate email with direct streaming and download links upon recording completion (automatically omitting the follow-up AI summary notice when AI is disabled or skipped for that recording).
+  - Follow-up email containing the AI-generated meeting minutes and the full plain-text transcript (`_transcript.txt`) when AI processing is active.
 - **Real-Time Web Interface (Tailwind CSS v4 + Socket.IO):**
   - Monitoring of the CMS cluster (Call Bridge, Web Bridge, Database) and local AI services.
   - Recording archive with search, auto-deletion freeze (Retention Policy), and manual email resending.
   - Viewing AI summaries and full transcripts in a modal window.
   - Audit log of video file views and downloads.
-  - **Multi-Language Support (i18n):** Automatic browser language detection (`Accept-Language`) with an interactive navbar switcher (`EN`, `RU`, `ES`) and extensible JSON dictionaries (`public/locales/*.json`) covering the Web UI, HTML email templates, server logs, and Map-Reduce LLM prompts (`APP_LANG`).
-  
-
+- **Multi-Language Support (i18n):** Automatic browser language detection (`Accept-Language`) with an interactive navbar switcher (`EN`, `RU`, `ES`) and extensible JSON dictionaries (`public/locales/*.json`) covering the Web UI, HTML email templates, server logs, and Map-Reduce LLM prompts (`APP_LANG`).
 
 ---
+
+## Screenshots
+
+<img width="1700" height="895" alt="Снимок экрана — 2026-11-29 в 01 12 55" src="https://github.com/user-attachments/assets/f3141910-68dc-44b6-bbf9-cae7d41bfbd5" />
+<img width="1700" height="890" alt="Снимок экрана — 2026-11-29 в 01 13 55" src="https://github.com/user-attachments/assets/ce0081c9-1c63-4706-a7a5-b623dfdd38d7" />
+<img width="1701" height="880" alt="Снимок экрана — 2026-11-29 в 01 23 39" src="https://github.com/user-attachments/assets/d74dc31c-c4d4-46e2-a302-eccf14e8c93f" />
+<img width="500" height="500" alt="Снимок экрана — 2026-11-29 в 01 24 42" src="https://github.com/user-attachments/assets/90f1e577-925b-42a4-9bc3-005eaa70d3a0" />
 
 ## Stack & Architecture
 
@@ -43,13 +52,8 @@ Automated post-processing system for **Cisco Meeting Server (CMS)** video and au
 
 ## Project Structure
 
-## Project Structure
-
 ```text
-## Project Structure
-
-```text
-┌── server.js                              # Main HTTPS entry point (Web UI + XML CDR listener)
+server.js                                  # Main HTTPS entry point (Web UI + XML CDR listener)
 ├── ecosystem.config.js                    # PM2 process manager configuration
 ├── package.json                           # Project dependencies and scripts
 ├── .env.example                           # Environment variables template
@@ -125,6 +129,7 @@ Automated post-processing system for **Cisco Meeting Server (CMS)** video and au
         ├── test-email.js                  # SMTP & Eta email template test script
         └── logger.js                      # Winston localized console & file logger
 ```
+
 ---
 
 ## Quick Deployment
@@ -196,6 +201,7 @@ echo "/mnt/records  172.16.0.10(rw,sync,no_subtree_check,insecure,all_squash,ano
 exportfs -a && systemctl restart nfs-kernel-server
 
 ```
+
 ### 4. Repository & `.env`
 
 ```bash
@@ -225,10 +231,10 @@ WHISPER_API_URL=http://127.0.0.1:8080
 LLAMA_API_URL=http://127.0.0.1:8081
 AI_CHUNK_DURATION_SEC=900
 AI_MAX_BLOCK_CHARS=12000
-AI_PROMPTS_PATH=./src/services/prompts.json
 EOF
 
 ```
+
 ### 5. MongoDB 8.0
 
 ```bash
@@ -262,6 +268,7 @@ EOF
 
 systemctl restart mongod
 ```
+
 ### 6. Local AI (`whisper.cpp` + `llama.cpp`)
 
 ```bash
@@ -295,6 +302,7 @@ After=network.target
 [Service]
 Type=simple
 WorkingDirectory=/opt/whisper.cpp
+
 # Specify the primary language explicitly (-l en, -l ru, -l es).
 # You can use "-l auto", but automatic language detection increases processing time.
 ExecStart=/opt/whisper.cpp/build/bin/whisper-server -m /mnt/records/ai_models/ggml-large-v3-turbo-q8_0.bin --host 127.0.0.1 --port 8080 -t 6 -l en
@@ -326,7 +334,7 @@ systemctl enable --now whisper.service llama.service
 
 ```
 
-### 7. Node.js (nvm) и PM2
+### 7. Node.js (nvm) & PM2
 
 ```bash
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
@@ -358,7 +366,8 @@ pm2 startup systemd
 pm2 save
 
 ```
-### 8. Проверка после установки
+
+### 8. Post-Installation Verification
 
 ```bash
 systemctl status whisper llama mongod
@@ -368,8 +377,9 @@ curl http://127.0.0.1:8081/health
 mongosh --host 127.0.0.1 --authenticationDatabase admin \
   -u "${MONGO_USER}" -p "${MONGO_PASS}" --eval "db.stats()"
 ```
-## Лицензия
+
+## License
 
 Copyright 2026 Sergey Sergeev.
 
-Распространяется под лицензией **Apache License, Version 2.0**. Подробности в файле [LICENSE](LICENSE).
+Distributed under the **Apache License, Version 2.0**. See the `LICENSE` file for details.
