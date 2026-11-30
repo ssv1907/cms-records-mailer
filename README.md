@@ -18,13 +18,14 @@ Automated post-processing system for **Cisco Meeting Server (CMS)** video and au
 - **Map-Reduce Summary Generation (llama.cpp):** automatically splits long transcripts into semantic blocks and extracts key points, decisions, and action items using a local LLM (e.g., Gemma 2 9B). Flexible prompt configuration via `src/services/prompts.json` without restarting the server.
 - **Two-Stage Email Delivery (Nodemailer + Eta):**
   1. Instant email with links to watch online and download the video immediately after recording completion.
-  2. Second email with the generated AI minutes in the email body and the full transcript attached (`_transcript.txt`).
+  2. Second email with git add .the generated AI minutes in the email body and the full transcript attached (`_transcript.txt`).
 - **Real-Time Web Interface (Tailwind CSS v4 + Socket.IO):**
   - Monitoring of the CMS cluster (Call Bridge, Web Bridge, Database) and local AI services.
   - Recording archive with search, auto-deletion freeze (Retention Policy), and manual email resending.
   - Viewing AI summaries and full transcripts in a modal window.
   - Audit log of video file views and downloads.
   - **Multi-Language Support (i18n):** Automatic browser language detection (`Accept-Language`) with an interactive navbar switcher (`EN`, `RU`, `ES`) and extensible JSON dictionaries (`public/locales/*.json`) covering the Web UI, HTML email templates, server logs, and Map-Reduce LLM prompts (`APP_LANG`).
+  
 
 
 ---

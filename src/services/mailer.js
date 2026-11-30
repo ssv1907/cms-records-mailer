@@ -13,6 +13,7 @@ import { fileURLToPath } from 'url'
 import logger from '../utils/logger.js'
 import { getAdminEmails } from '../utils/recipientResolver.js'
 import { t, SYSTEM_LANG } from '../utils/i18n.js'
+import { aiStatusState } from './aiHealthCheck.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const eta = new Eta({ views: path.resolve(__dirname, '../../views/emails') })
@@ -25,7 +26,8 @@ const adminEmails = getAdminEmails()
 const mailDomain = smtpHost.includes('.') ? smtpHost.split('.').slice(1).join('.') : 'local'
 
 const emailT = (key, vars) => t(SYSTEM_LANG, key, vars)
-const dateLocale = SYSTEM_LANG === 'ru' ? 'ru-RU' : 'en-US'
+const dateLocaleMap = { ru: 'ru-RU', es: 'es-ES', en: 'en-US' }
+const dateLocale = dateLocaleMap[SYSTEM_LANG] || 'en-US'
 
 /**
  * Pooled SMTP transport configured for internal relay delivery without TLS/auth overhead.
@@ -53,9 +55,10 @@ const transporter = nodemailer.createTransport({
  * @param {string} userName - Recipient display name.
  * @param {string} fileSizeText - Human-readable MP4 file size.
  * @param {string} [downloadUrl] - Direct HTTPS attachment download URL.
+ * @param {boolean} [aiEnabled=aiStatusState.enabled] - Whether AI summary generation is active for this recording.
  * @returns {Promise<void>}
  */
-export async function sendRecordingEmail(to, networkPath, confName, ownerMissing, duration, userName, fileSizeText, downloadUrl) {
+export async function sendRecordingEmail(to, networkPath, confName, ownerMissing, duration, userName, fileSizeText, downloadUrl, aiEnabled = aiStatusState.enabled) {
   try {
     const recipientsLabel = Array.isArray(to) ? to.join(', ') : to
     const html = await eta.renderAsync('recording.html', {
@@ -67,6 +70,7 @@ export async function sendRecordingEmail(to, networkPath, confName, ownerMissing
       ownerMissing,
       duration,
       fileSize: fileSizeText,
+      aiEnabled: Boolean(aiEnabled),
       time: new Date().toLocaleString(dateLocale),
     })
 

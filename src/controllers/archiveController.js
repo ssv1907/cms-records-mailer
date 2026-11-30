@@ -116,9 +116,10 @@ export async function resendMail(req, res) {
     const safeRecipient = entry.recipient || ''
     const userName = safeRecipient.includes('@') ? safeRecipient.split('@').at(0) : 'Colleague'
     const ownerMissing = safeRecipient.includes(process.env.SMTP_ADMINS || 'admin')
+    const hasAi = ['pending', 'processing', 'done'].includes(entry.aiStatus)
 
     // Dispatch email asynchronously after returning HTTP 200 to the UI
-    sendRecordingEmail(safeRecipient, viewUrl, entry.name, ownerMissing, entry.duration, userName, entry.fileSize, downloadUrl)
+    sendRecordingEmail(safeRecipient, viewUrl, entry.name, ownerMissing, entry.duration, userName, entry.fileSize, downloadUrl, hasAi)
       .then(async () => {
         logger.info(`🔄 [MAIL RESEND SUCCESS] Email re-delivered for recording: ${recId}`)
         await broadcastMailStatusUpdate(dbCollection, recId, 'success')

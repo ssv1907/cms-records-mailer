@@ -155,6 +155,7 @@ async function processFinalization(recId, rawPath, durationSec, reason, io) {
     }
 
     const { confName, recipient, userName, ownerMissing } = await resolveRecordingRecipient(coSpaceId)
+    const hasAi = Boolean(chunksDir)
 
     const historyEntry = {
       id: recId,
@@ -166,14 +167,14 @@ async function processFinalization(recId, rawPath, durationSec, reason, io) {
       reason: readableReason,
       fileSize: fileSizeText,
       mailStatus: 'pending',
-      aiStatus: chunksDir ? 'pending' : 'skipped',
+      aiStatus: hasAi ? 'pending' : 'skipped',
       summary: null,
       transcript: null,
     }
 
     await saveToArchive(historyEntry)
 
-    if (chunksDir) {
+    if (hasAi) {
       enqueueAiProcessing({
         recId,
         chunksDir,
@@ -200,6 +201,7 @@ async function processFinalization(recId, rawPath, durationSec, reason, io) {
       durationText,
       userName,
       fileSizeText,
+      hasAi,
       io,
     })
 
@@ -218,21 +220,9 @@ async function processFinalization(recId, rawPath, durationSec, reason, io) {
  * @param {object} params - Email dispatch parameters.
  * @returns {Promise<void>}
  */
-async function dispatchNotificationEmail({
-  recId,
-  recipient,
-  recipientDisplay,
-  viewUrl,
-  downloadUrl,
-  confName,
-  ownerMissing,
-  durationText,
-  userName,
-  fileSizeText,
-  io,
-}) {
+async function dispatchNotificationEmail({ recId, recipient, recipientDisplay, viewUrl, downloadUrl, confName, ownerMissing, durationText, userName, fileSizeText, hasAi, io }) {
   try {
-    await sendRecordingEmail(recipient, viewUrl, confName, ownerMissing, durationText, userName, fileSizeText, downloadUrl)
+    await sendRecordingEmail(recipient, viewUrl, confName, ownerMissing, durationText, userName, fileSizeText, downloadUrl, hasAi)
     logger.info(`📧 [MAIL SUCCESS] Delivered to: ${recipientDisplay}`)
     await updateMailStatus(recId, 'success', io)
   } catch (err) {

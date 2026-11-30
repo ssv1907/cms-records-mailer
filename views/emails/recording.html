@@ -38,7 +38,7 @@
     <div style="text-align: center; margin: 28px 0 12px">
       <a href="<%= it.networkPath %>" style="display: inline-block; width: 180px; padding: 11px 0; margin: 0 8px 10px; background-color: #10b981; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 8px"><%= it.t('emails.watchBtn') %></a>
       <a href="<%= it.downloadUrl %>" style="display: inline-block; width: 180px; padding: 11px 0; margin: 0 8px 10px; background-color: #2563eb; color: #ffffff; text-decoration: none; font-weight: 600; font-size: 13px; border-radius: 8px"><%= it.t('emails.downloadBtn') %></a>
-      <div style="margin-top: 10px; font-size: 12px; color: #64748b"><%= it.t('emails.fileSizeLabel') %> <strong><%= it.fileSize %></strong> • <%= it.t('emails.aiFollowupNote') %></div>
+      <div style="margin-top: 10px; font-size: 12px; color: #64748b"><%= it.t('emails.fileSizeLabel') %> <strong><%= it.fileSize %></strong><% if (it.aiEnabled) { %> • <%= it.t('emails.aiFollowupNote') %><% } %></div>
     </div>
   </div>
 

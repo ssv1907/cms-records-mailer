@@ -12,16 +12,6 @@ import './socketClient.js'
 
 let clientDict = {}
 
-/**
- * Loads the active JSON locale dictionary (`/locales/<lang>.json`) matching `<html lang="...">`.
- *
- * @returns {Promise<void>}
- */
-/**
- * Loads the active JSON locale dictionary (`/locales/<lang>.json`) matching `<html lang="...">`.
- *
- * @returns {Promise<void>}
- */
 async function loadClientLocale() {
   const lang = document.documentElement.lang || 'en'
   try {
@@ -34,42 +24,23 @@ async function loadClientLocale() {
   }
 }
 
-/**
- * Resolves a dot-separated translation key on the client side with `{placeholder}` support.
- *
- * @param {string} key - Dot-separated key path (e.g. `'history.emailOk'`).
- * @param {Record<string, string|number>} [vars] - Optional placeholder values.
- * @returns {string} Localized string.
- */
 window.t = function translateClient(key, vars = {}) {
   const value = key.split('.').reduce((acc, part) => acc?.[part], clientDict)
   if (typeof value !== 'string') return key
   return value.replace(/\{(\w+)\}/g, (_, name) => (vars[name] !== undefined ? String(vars[name]) : `{${name}}`))
 }
 
-/**
- * Initializes global client-side UI interactions:
- * - Loads the active locale JSON dictionary
- * - Dark/light theme toggle persisted in `localStorage`
- * - Top navbar brand and language dropdown menus
- * - Delegated click dispatcher for `[data-action]` controls across the dashboard
- *
- * @returns {Promise<void>}
- */
 async function initApp() {
   await loadClientLocale()
 
-  // 1. Toggle light/dark theme class on root element
   document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
     const isDark = document.documentElement.classList.toggle('dark')
     localStorage.theme = isDark ? 'dark' : 'light'
   })
 
-  // 2. Toggle brand navigation dropdown menu
   const menuBtn = document.getElementById('brand-menu-btn')
   const dropdown = document.getElementById('brand-dropdown')
 
-  // 3. Toggle language selector dropdown menu
   const langBtn = document.getElementById('lang-menu-btn')
   const langDropdown = document.getElementById('lang-dropdown')
 
@@ -85,7 +56,6 @@ async function initApp() {
     langDropdown?.classList.toggle('hidden')
   })
 
-  // 4. Global delegated click handler for outside-click dismissal and `[data-action]` buttons
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#brand-menu-wrapper')) {
       dropdown?.classList.add('hidden')
@@ -100,6 +70,14 @@ async function initApp() {
     const { action, id, tab } = actionBtn.dataset
 
     switch (action) {
+      case 'toggle-ai':
+        actionBtn.disabled = true
+        fetch('/api/toggle-ai', { method: 'POST' })
+          .catch(() => {})
+          .finally(() => {
+            actionBtn.disabled = false
+          })
+        break
       case 'resend-mail':
         if (id) window.resendMail?.(id, actionBtn)
         break

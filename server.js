@@ -30,8 +30,8 @@ const app = express()
 const cdrApp = express()
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '' })
-const WEB_PORT = Number(process.env.WEB_PORT) || 5000
-const CDR_PORT = Number(process.env.CDR_PORT) || 443
+const WEB_PORT = Number(process.env.WEB_PORT) || 7443
+const CDR_PORT = Number(process.env.CDR_PORT) || 3010
 const STORAGE_PATH = process.env.RECORDER_STORAGE_PATH || '/mnt/records/spaces/'
 const PUBLIC_HOST = process.env.RECORDER_STORAGE_SERVER || 'localhost'
 

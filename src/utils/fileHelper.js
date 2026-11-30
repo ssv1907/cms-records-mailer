@@ -11,10 +11,10 @@ import util from 'util'
 import path from 'path'
 import logger from './logger.js'
 import fsp from 'fs/promises'
+import { aiStatusState } from '../services/aiHealthCheck.js'
 
 const execPromise = util.promisify(exec)
 
-const AI_ENABLED = process.env.AI_ENABLED === 'true'
 const AI_TMP_DIR = process.env.AI_TMP_DIR || '/mnt/records/ai_tmp'
 const AI_CHUNK_DURATION_SEC = Number(process.env.AI_CHUNK_DURATION_SEC) || 900
 
@@ -49,8 +49,9 @@ export async function waitForFileReady(filePath, maxAttempts = 15) {
 
 /**
  * Optimizes an MP4 file for progressive web streaming (`movflags +faststart`) by relocating
- * the `moov` atom to the beginning of the container. When AI processing is enabled,
- * simultaneously extracts and segments 16 kHz mono PCM WAV audio chunks in a single FFmpeg pass.
+ * the `moov` atom to the beginning of the container. When runtime AI processing is enabled
+ * (`aiStatusState.enabled`), simultaneously extracts and segments 16 kHz mono PCM WAV audio chunks
+ * in a single FFmpeg pass.
  *
  * @param {string} filePath - Absolute path to the source MP4 file.
  * @param {string|null} [recId=null] - Recording identifier used to name the temporary audio chunks directory.
@@ -58,7 +59,7 @@ export async function waitForFileReady(filePath, maxAttempts = 15) {
  */
 export async function optimizeVideoForStreaming(filePath, recId = null) {
   const tempPath = `${filePath}.tmp.mp4`
-  const shouldExtractAudio = AI_ENABLED && Boolean(recId)
+  const shouldExtractAudio = aiStatusState.enabled && Boolean(recId)
   const chunksDir = shouldExtractAudio ? path.join(AI_TMP_DIR, String(recId)) : null
 
   try {
