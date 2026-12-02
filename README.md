@@ -1,11 +1,6 @@
 # 🎙️ CMS Recording Manager & Local AI Summarizer
 
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-v24-brightgreen.svg)](https://nodejs.org)
-[![FFmpeg](https://img.shields.io/badge/FFmpeg-v6.1-blue.svg)](https://ffmpeg.org)
-[![MongoDB](https://img.shields.io/badge/MongoDB-8.0-green.svg)](https://mongodb.com)
-[![Whisper.cpp](https://img.shields.io/badge/Whisper.cpp-black.svg)](https://github.com/ggerganov/whisper.cpp)
-[![Llama.cpp](https://img.shields.io/badge/Llama.cpp-black.svg)](https://github.com/ggerganov/llama.cpp)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](LICENSE)[![Node.js](https://img.shields.io/badge/Node.js-v24-brightgreen.svg)](https://nodejs.org)[![FFmpeg](https://img.shields.io/badge/FFmpeg-v6.1-blue.svg)](https://ffmpeg.org)[![MongoDB](https://img.shields.io/badge/MongoDB-8.0-green.svg)](https://mongodb.com)[![Whisper.cpp](https://img.shields.io/badge/Whisper.cpp-black.svg)](https://github.com/ggerganov/whisper.cpp)[![Llama.cpp](https://img.shields.io/badge/Llama.cpp-black.svg)](https://github.com/ggerganov/llama.cpp)
 
 ---
 
