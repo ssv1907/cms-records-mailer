@@ -7,7 +7,7 @@
  */
 
 import logger from '../utils/logger.js'
-import { getPromptLines, SYSTEM_LANG } from '../utils/i18n.js'
+import { getPromptLines, getSystemLang } from '../utils/i18n.js'
 
 const LLAMA_BASE = (process.env.LLAMA_API_URL || 'http://127.0.0.1:8081').replace(/\/+$/, '')
 const LLAMA_URL = LLAMA_BASE.endsWith('/v1/chat/completions') ? LLAMA_BASE : `${LLAMA_BASE}/v1/chat/completions`
@@ -87,9 +87,10 @@ async function requestCompletion(userPrompt) {
  * @returns {Promise<string>} Final meeting summary.
  */
 export async function generateMeetingSummary(confName, fullTranscript) {
-  const singleTemplate = getPromptLines(SYSTEM_LANG, 'prompts.single')
-  const mapTemplate = getPromptLines(SYSTEM_LANG, 'prompts.map')
-  const reduceTemplate = getPromptLines(SYSTEM_LANG, 'prompts.reduce')
+  const activeLang = getSystemLang()
+  const singleTemplate = getPromptLines(activeLang, 'prompts.single')
+  const mapTemplate = getPromptLines(activeLang, 'prompts.map')
+  const reduceTemplate = getPromptLines(activeLang, 'prompts.reduce')
 
   const blocks = splitTextIntoBlocks(fullTranscript, MAX_BLOCK_CHARS)
 

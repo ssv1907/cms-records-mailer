@@ -5,20 +5,29 @@
 
   SPDX-License-Identifier: Apache-2.0
 -->
-<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 680px; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #ffffff">
+<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; max-width: 600px; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #ffffff">
   <!-- Email header -->
-  <div style="background-color: #0f172a; padding: 20px; color: #f8fafc; text-align: center">
+  <div style="background-color: #7c3aed; padding: 20px; color: white; text-align: center">
     <h2 style="margin: 0; font-size: 18px"><%= it.t('emails.aiHeader') %></h2>
   </div>
 
-  <!-- Main email body with rendered Markdown summary -->
-  <div style="padding: 28px; line-height: 1.65; color: #1e293b">
+  <!-- Main email body -->
+  <div style="padding: 28px; line-height: 1.6; color: #1e293b">
     <p style="margin-top: 0"><%= it.t('emails.greeting') %> <strong><%= it.userName %></strong>!</p>
-    <p><%= it.t('emails.aiIntro') %> <strong>“<%= it.confName %>”</strong> (<%= it.duration %>):</p>
+    <p><%~ it.t('emails.aiIntro') %>:</p>
 
-    <div style="background: #f8fafc; padding: 20px; border-radius: 10px; margin: 20px 0; border: 1px solid #e2e8f0; font-size: 14px; color: #0f172a"><%~ it.summaryHtml %></div>
+    <!-- Meeting metadata summary card -->
+    <div style="background: #f8fafc; padding: 16px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #7c3aed">
+      <div style="margin-bottom: 6px"><strong><%= it.t('emails.confLabel') %></strong> <%= it.confName %></div>
+      <div style="margin-bottom: 6px"><strong><%= it.t('emails.durationLabel') %></strong> <%= it.duration %></div>
+      <div><strong><%= it.t('emails.dateLabel') %></strong> <%= it.time %></div>
+    </div>
 
-    <p style="font-size: 13px; color: #475569; margin-bottom: 0">📎 <%~ it.t('emails.aiAttachmentNote') %></p>
+    <!-- AI-generated meeting minutes card -->
+    <div style="background: #f8fafc; padding: 18px 20px; border-radius: 8px; margin: 20px 0; border: 1px solid #e2e8f0; font-size: 14px; line-height: 1.65; color: #1e293b"><%~ it.summaryHtml %></div>
+
+    <!-- Attachment hint -->
+    <div style="margin-top: 16px; font-size: 12px; color: #64748b; text-align: center"><%~ it.t('emails.aiAttachmentNote') %></div>
   </div>
 
   <!-- Email footer -->

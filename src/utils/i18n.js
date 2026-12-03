@@ -6,6 +6,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import 'dotenv/config'
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -39,7 +40,19 @@ export const availableLangs = supportedLangs.map((code) => ({
   code,
   name: dictionaries[code]?.langName || code.toUpperCase(),
 }))
-export const SYSTEM_LANG = (process.env.APP_LANG || 'en').toLowerCase()
+
+/**
+ * Resolves the active platform language from `APP_LANG` at call time,
+ * ensuring `.env` is always respected regardless of ES module import order.
+ *
+ * @returns {string} Active system language code (`'en'`, `'ru'`, `'es'`, etc.).
+ */
+export function getSystemLang() {
+  const raw = (process.env.APP_LANG || 'en').trim().toLowerCase()
+  return supportedLangs.includes(raw) ? raw : 'en'
+}
+
+export const SYSTEM_LANG = getSystemLang()
 
 /**
  * Extracts a specific cookie value from the raw `Cookie` HTTP header without extra dependencies.
@@ -113,7 +126,7 @@ export function i18nMiddleware(req, res, next) {
   const cookieLang = getCookieValue(req.headers.cookie, 'lang')
   const validCookieLang = cookieLang && supportedLangs.includes(cookieLang) ? cookieLang : null
   const browserLang = req.acceptsLanguages(supportedLangs)
-  const fallbackLang = supportedLangs.includes(SYSTEM_LANG) ? SYSTEM_LANG : 'en'
+  const fallbackLang = getSystemLang()
 
   const lang = validCookieLang || browserLang || fallbackLang
 

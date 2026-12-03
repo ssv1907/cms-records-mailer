@@ -7,7 +7,7 @@
  */
 
 import { getPaginatedHistory, getLatestHistory } from '../utils/db.js'
-import { sendRecordingEmail } from '../services/mailer.js'
+import { sendRecordingEmail, sendAiSummaryEmail } from '../services/mailer.js'
 import { recordingsCache } from '../cdrProcessor.js'
 import * as healthService from '../services/healthCheck.js'
 import logger from '../utils/logger.js'
@@ -93,7 +93,8 @@ export async function getRecordAiData(req, res) {
 }
 
 /**
- * Manually triggers re-delivery of a recording notification email and updates status via Socket.IO.
+ * Manually triggers re-delivery of a recording notification email (and the AI summary email
+ * with attached transcript if AI processing is already completed) and updates status via Socket.IO.
  *
  * @param {import('express').Request} req - Express HTTP request object.
  * @param {import('express').Response} res - Express HTTP response object.
@@ -118,9 +119,12 @@ export async function resendMail(req, res) {
     const ownerMissing = safeRecipient.includes(process.env.SMTP_ADMINS || 'admin')
     const hasAi = ['pending', 'processing', 'done'].includes(entry.aiStatus)
 
-    // Dispatch email asynchronously after returning HTTP 200 to the UI
+    // Dispatch primary recording email (and follow-up AI summary email if already generated)
     sendRecordingEmail(safeRecipient, viewUrl, entry.name, ownerMissing, entry.duration, userName, entry.fileSize, downloadUrl, hasAi)
       .then(async () => {
+        if (entry.aiStatus === 'done' && entry.summary) {
+          await sendAiSummaryEmail(safeRecipient, entry.name, entry.duration, entry.summary, entry.transcript || '')
+        }
         logger.info(`🔄 [MAIL RESEND SUCCESS] Email re-delivered for recording: ${recId}`)
         await broadcastMailStatusUpdate(dbCollection, recId, 'success')
       })

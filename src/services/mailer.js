@@ -12,7 +12,7 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 import logger from '../utils/logger.js'
 import { getAdminEmails } from '../utils/recipientResolver.js'
-import { t, SYSTEM_LANG } from '../utils/i18n.js'
+import { t, getSystemLang } from '../utils/i18n.js'
 import { aiStatusState } from './aiHealthCheck.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -25,12 +25,13 @@ const smtpPort = mailParts.at(1)
 const adminEmails = getAdminEmails()
 const mailDomain = smtpHost.includes('.') ? smtpHost.split('.').slice(1).join('.') : 'local'
 
-const emailT = (key, vars) => t(SYSTEM_LANG, key, vars)
+const emailT = (key, vars) => t(getSystemLang(), key, vars)
 const dateLocaleMap = { ru: 'ru-RU', es: 'es-ES', en: 'en-US' }
-const dateLocale = dateLocaleMap[SYSTEM_LANG] || 'en-US'
+const getDateLocale = () => dateLocaleMap[getSystemLang()] || 'en-US'
 
 /**
- * Pooled SMTP transport configured for internal relay delivery without TLS/auth overhead.
+ * SMTP transport configured for internal relay delivery without TLS/auth overhead.
+ * Uses fresh per-message connections to avoid stale socket `ECONNRESET` drops from Exchange/Postfix.
  */
 const transporter = nodemailer.createTransport({
   host: smtpHost,
@@ -38,9 +39,9 @@ const transporter = nodemailer.createTransport({
   secure: false,
   ignoreTLS: true,
   auth: false,
-  pool: true,
-  maxConnections: 5,
-  maxMessages: 100,
+  connectionTimeout: 10000,
+  greetingTimeout: 10000,
+  socketTimeout: 15000,
 })
 
 /**
@@ -71,7 +72,7 @@ export async function sendRecordingEmail(to, networkPath, confName, ownerMissing
       duration,
       fileSize: fileSizeText,
       aiEnabled: Boolean(aiEnabled),
-      time: new Date().toLocaleString(dateLocale),
+      time: new Date().toLocaleString(getDateLocale()),
     })
 
     const mailOptions = {
@@ -136,7 +137,7 @@ export async function sendAiSummaryEmail(to, confName, duration, summaryMarkdown
       confName,
       duration,
       summaryHtml,
-      time: new Date().toLocaleString(dateLocale),
+      time: new Date().toLocaleString(getDateLocale()),
     })
 
     const safeFileName = confName.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, '_').slice(0, 50) || 'transcript'

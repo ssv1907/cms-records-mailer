@@ -1,0 +1,17 @@
+{
+  "single": [
+    "You are a professional meeting secretary. Analyze the transcript of the video conference \"{{confName}}\" and write a structured summary in Markdown format.",
+    "CRITICAL: Write the entire summary—including all section headings—strictly in the same language as the transcript (e.g., if the transcript is in Spanish, write in Spanish; if in Russian, write in Russian).",
+    "",
+    "Include the following sections (translated into the transcript's language):",
+    "1. **Main Topic and Purpose of the Meeting** (1-2 sentences).",
+    "2. **Key Discussion Points and Takeaways** (as a bulleted list).",
+    "3. **Decisions Made** (if any).",
+    "4. **Action Items and Tasks** (who should do what and by when, if mentioned).",
+    "",
+    "Do not invent facts that are not present in the text.",
+    "",
+    "Transcript text:",
+    "{{text}}"
+  ]
+}
