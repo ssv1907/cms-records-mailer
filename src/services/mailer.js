@@ -130,24 +130,25 @@ export async function sendAiSummaryEmail(to, confName, duration, summaryMarkdown
     const recipientsLabel = Array.isArray(to) ? to.join(', ') : to
     const userName = recipientsLabel.includes('@') ? recipientsLabel.split('@').at(0) : emailT('emails.defaultUser')
     const summaryHtml = markdownToEmailHtml(summaryMarkdown)
+    const cleanConfName = typeof confName === 'string' ? confName : String(confName?.['#text'] || confName?.name || 'Conference')
 
     const html = await eta.renderAsync('ai_summary.html', {
       t: emailT,
       userName,
-      confName,
+      confName: cleanConfName,
       duration,
       summaryHtml,
       time: new Date().toLocaleString(getDateLocale()),
     })
 
-    const safeFileName = confName.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, '_').slice(0, 50) || 'transcript'
+    const safeFileName = cleanConfName.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, '_').slice(0, 50) || 'transcript'
 
     await transporter.sendMail({
       from: `"CMS Recorder AI" <cms-recorder@${mailDomain}>`,
       to,
-      subject: emailT('emails.aiSubject', { confName }),
+      subject: emailT('emails.aiSubject', { confName: cleanConfName }),
       html,
-      text: emailT('emails.aiText', { confName, summaryMarkdown }),
+      text: emailT('emails.aiText', { confName: cleanConfName, summaryMarkdown }),
       attachments: [
         {
           filename: `${safeFileName}_transcript.txt`,

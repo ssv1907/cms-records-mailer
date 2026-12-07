@@ -30,8 +30,90 @@ window.t = function translateClient(key, vars = {}) {
   return value.replace(/\{(\w+)\}/g, (_, name) => (vars[name] !== undefined ? String(vars[name]) : `{${name}}`))
 }
 
+/**
+ * Resolves the page-specific cookie name (`vh_rows_dashboard`, `vh_rows_archive`, or `vh_rows_audit`)
+ * so each view preserves its own independent viewport row capacity.
+ *
+ * @param {string} tbodyId - Active table body DOM element ID.
+ * @returns {string} Cookie key name.
+ */
+function getViewportCookieKey(tbodyId) {
+  if (tbodyId === 'archive-table-body') return 'vh_rows_archive'
+  if (tbodyId === 'audit-table-body') return 'vh_rows_audit'
+  return 'vh_rows_dashboard'
+}
+
+/**
+ * Measures real DOM geometry (`window.innerHeight`, `tbody`, `footer`, and `<main>` padding)
+ * to compute the exact number of rows that fit inside the viewport without scrolling,
+ * saves it to a page-specific cookie for DB `.limit(N)` queries, and clips overflow on the dashboard.
+ *
+ * @param {{isResize?: boolean}} [options]
+ * @returns {void}
+ */
+window.syncTableViewportBudget = function syncTableViewportBudget({ isResize = false } = {}) {
+  const tbody = document.getElementById('history-body') || document.getElementById('archive-table-body') || document.getElementById('audit-table-body')
+  const footer = document.querySelector('footer')
+  if (!tbody || !footer) return
+
+  const rows = Array.from(tbody.querySelectorAll('tr'))
+  if (rows.length === 0) return
+
+  // Unhide all rows temporarily to measure true average row height including borders
+  const hiddenStates = rows.map((tr) => tr.classList.contains('hidden'))
+  rows.forEach((tr) => tr.classList.remove('hidden'))
+
+  const tbodyRect = tbody.getBoundingClientRect()
+  const avgRowHeight = tbodyRect.height / rows.length
+
+  rows.forEach((tr, idx) => tr.classList.toggle('hidden', hiddenStates[idx]))
+
+  if (avgRowHeight <= 0) return
+
+  const mainEl = tbody.closest('main')
+  const bottomGap = mainEl ? parseFloat(getComputedStyle(mainEl).paddingBottom) || 0 : 0
+  const footerHeight = footer.getBoundingClientRect().height
+  const availableHeight = window.innerHeight - tbodyRect.top - footerHeight - bottomGap
+
+  const fitCount = Math.max(1, Math.floor(availableHeight / avgRowHeight))
+
+  const cookieKey = getViewportCookieKey(tbody.id)
+  const prevCookie = document.cookie
+    .split('; ')
+    .find((c) => c.startsWith(`${cookieKey}=`))
+    ?.split('=')[1]
+
+  document.cookie = `${cookieKey}=${fitCount}; path=/; max-age=31536000; samesite=lax`
+
+  // Clip overflowing rows immediately on dashboard
+  if (tbody.id === 'history-body') {
+    rows.forEach((tr, idx) => {
+      tr.classList.toggle('hidden', idx >= fitCount)
+    })
+    return
+  }
+
+  // On Archive / Audit, reload once if cookie wasn't set or viewport capacity changed
+  if (!prevCookie || (isResize && Number(prevCookie) !== fitCount)) {
+    window.location.reload()
+  }
+}
+
 async function initApp() {
   await loadClientLocale()
+
+  const runInitialMeasure = () => setTimeout(() => window.syncTableViewportBudget({ isResize: false }), 120)
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(runInitialMeasure)
+  } else {
+    runInitialMeasure()
+  }
+
+  let resizeTimer = null
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer)
+    resizeTimer = setTimeout(() => window.syncTableViewportBudget({ isResize: true }), 250)
+  })
 
   document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
     const isDark = document.documentElement.classList.toggle('dark')

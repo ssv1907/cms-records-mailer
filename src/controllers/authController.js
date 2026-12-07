@@ -1,8 +1,6 @@
 /**
  * @file src/controllers/authController.js
  * @copyright 2026 Sergey Sergeev
- * @license Apache-2.0
- *
  * SPDX-License-Identifier: Apache-2.0
  */
 

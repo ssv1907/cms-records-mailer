@@ -7,8 +7,9 @@
  */
 
 /**
- * Re-renders the latest 10 recordings table on the main dashboard
- * upon receiving an `update_dashboard_history` Socket.IO event.
+ * Re-renders the recent recordings table on the main dashboard
+ * upon receiving an `update_dashboard_history` Socket.IO event
+ * and clips overflowing rows to fit the active viewport height.
  *
  * @param {Array<object>} history - List of recent recording archive documents.
  * @returns {void}
@@ -23,7 +24,6 @@ export function handleDashboardHistoryUpdate(history) {
   }
 
   historyBody.innerHTML = history
-    .slice(0, 10)
     .map(
       (item) => `
     <tr id="history-row-${item.id}" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
@@ -55,6 +55,8 @@ export function handleDashboardHistoryUpdate(history) {
   `,
     )
     .join('')
+
+  window.syncTableViewportBudget?.({ isResize: false })
 }
 
 /**

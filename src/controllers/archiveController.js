@@ -1,8 +1,6 @@
 /**
  * @file src/controllers/archiveController.js
  * @copyright 2026 Sergey Sergeev
- * @license Apache-2.0
- *
  * SPDX-License-Identifier: Apache-2.0
  */
 
@@ -13,7 +11,25 @@ import * as healthService from '../services/healthCheck.js'
 import logger from '../utils/logger.js'
 
 /**
+ * Extracts numeric viewport row capacity from a page-specific request cookie.
+ *
+ * @param {import('express').Request} req - Express HTTP request object.
+ * @param {string} cookieName - Target cookie key (`vh_rows_dashboard`, `vh_rows_archive`, or `vh_rows_audit`).
+ * @returns {number|null} Parsed row budget or null if absent.
+ */
+function getViewportRows(req, cookieName) {
+  const raw = req.headers.cookie
+    ?.split(';')
+    .map((c) => c.trim())
+    .find((c) => c.startsWith(`${cookieName}=`))
+    ?.split('=')[1]
+  const parsed = parseInt(raw || '', 10)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null
+}
+
+/**
  * Renders the main real-time monitoring dashboard (`views/index.html`).
+ * Queries MongoDB for the exact number of records that fit the user's viewport height.
  *
  * @param {import('express').Request} req - Express HTTP request object.
  * @param {import('express').Response} res - Express HTTP response object.
@@ -23,7 +39,8 @@ export async function renderDashboard(req, res) {
   try {
     const currentServers = healthService.cmsServers || []
     const firstServerUrl = currentServers.at(0)?.url || 'localhost'
-    const latestHistory = await getLatestHistory(10)
+    const dashboardLimit = getViewportRows(req, 'vh_rows_dashboard') || 25
+    const latestHistory = await getLatestHistory(dashboardLimit)
 
     res.render('index', {
       recordings: Array.from(recordingsCache.entries()),
@@ -38,7 +55,8 @@ export async function renderDashboard(req, res) {
 }
 
 /**
- * Renders the paginated full archive page (`views/archive.html`) with search filtering.
+ * Renders the paginated full archive page (`views/archive.html`) with search filtering
+ * and viewport-sized database pagination.
  *
  * @param {import('express').Request} req - Express HTTP request object.
  * @param {import('express').Response} res - Express HTTP response object.
@@ -47,8 +65,9 @@ export async function renderDashboard(req, res) {
 export async function renderArchive(req, res) {
   try {
     const search = req.query.search || ''
-    const page = parseInt(req.query.page, 10) || 1
-    const limit = 20
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1)
+    const vhRows = getViewportRows(req, 'vh_rows_archive')
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || vhRows || 50))
 
     const archiveData = await getPaginatedHistory({ search, page, limit })
     const currentServers = healthService.cmsServers || []
@@ -58,6 +77,7 @@ export async function renderArchive(req, res) {
       servers: currentServers,
       recordings: Array.from(recordingsCache.entries()),
       pagination: {
+        baseUrl: '/archive',
         total: archiveData.total,
         currentPage: archiveData.currentPage,
         totalPages: archiveData.totalPages,
@@ -119,7 +139,6 @@ export async function resendMail(req, res) {
     const ownerMissing = safeRecipient.includes(process.env.SMTP_ADMINS || 'admin')
     const hasAi = ['pending', 'processing', 'done'].includes(entry.aiStatus)
 
-    // Dispatch primary recording email (and follow-up AI summary email if already generated)
     sendRecordingEmail(safeRecipient, viewUrl, entry.name, ownerMissing, entry.duration, userName, entry.fileSize, downloadUrl, hasAi)
       .then(async () => {
         if (entry.aiStatus === 'done' && entry.summary) {

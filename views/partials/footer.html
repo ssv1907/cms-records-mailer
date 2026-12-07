@@ -1,3 +1,8 @@
+<!--
+  @file views/archive.html
+  @copyright 2026 Sergey Sergeev
+  SPDX-License-Identifier: Apache-2.0
+-->
 <footer class="mt-auto border-t border-slate-200/80 dark:border-slate-800/80 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
   <div class="w-full max-w-[1800px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
     <!-- Copyright with GitHub profile link -->
@@ -5,6 +10,28 @@
       &copy; <%= new Date().getFullYear() %>
       <a href="https://github.com/ssv1907" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"> Sergey Sergeev </a>.
     </div>
+
+    <!-- Centered compact pagination when viewing multi-page Archive or Audit log -->
+    <% if (it.pagination && it.pagination.totalPages > 1) { %> <% const base = it.pagination.baseUrl || '/archive'; const searchPart = it.pagination.search ? `search=${encodeURIComponent(it.pagination.search)}&` : ''; const cur = it.pagination.currentPage; const total = it.pagination.totalPages; const startPage =
+    Math.max(1, cur - 3); const endPage = Math.min(total, cur + 3); %>
+    <nav aria-label="Pagination" class="flex items-center gap-1">
+      <% if (cur > 1) { %>
+      <a href="<%= base %>?<%= searchPart %>page=<%= cur - 1 %>" class="px-2 py-1 rounded-md text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors">
+        <i class="fa-solid fa-chevron-left"></i>
+      </a>
+      <% } %> <% if (startPage > 1) { %>
+      <a href="<%= base %>?<%= searchPart %>page=1" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors">1</a>
+      <% if (startPage > 2) { %><span class="px-1 text-slate-400">…</span><% } %> <% } %> <% for (let i = startPage; i <= endPage; i++) { %>
+      <a href="<%= base %>?<%= searchPart %>page=<%= i %>" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors <%= cur === i ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800' %>"><%= i %></a>
+      <% } %> <% if (endPage < total) { %> <% if (endPage < total - 1) { %><span class="px-1 text-slate-400">…</span><% } %>
+      <a href="<%= base %>?<%= searchPart %>page=<%= total %>" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"><%= total %></a>
+      <% } %> <% if (cur < total) { %>
+      <a href="<%= base %>?<%= searchPart %>page=<%= cur + 1 %>" class="px-2 py-1 rounded-md text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors">
+        <i class="fa-solid fa-chevron-right"></i>
+      </a>
+      <% } %>
+    </nav>
+    <% } %>
 
     <!-- License badge & application version -->
     <div class="flex items-center gap-3">
