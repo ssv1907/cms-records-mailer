@@ -20,7 +20,7 @@
     "mongodb": "^7.5.0",
     "morgan": "^1.10.1",
     "node-cron": "^4.6.0",
-    "nodemailer": "^8.0.0",
+    "nodemailer": "^10.1.4",
     "socket.io": "^4.8.3",
     "undici": "^6.23.0",
     "winston": "^3.19.0"
