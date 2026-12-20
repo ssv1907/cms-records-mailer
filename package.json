@@ -16,13 +16,13 @@
     "eta": "^4.6.0",
     "express": "^5.2.1",
     "express-session": "^1.19.0",
-    "fast-xml-parser": "^5.3.4",
-    "mongodb": "^7.5.0",
-    "morgan": "^1.10.1",
+    "fast-xml-parser": "^5.12.1",
+    "mongodb": "^7.9.0",
+    "morgan": "^1.12.1",
     "node-cron": "^4.6.0",
-    "nodemailer": "^8.0.0",
+    "nodemailer": "^10.1.4",
     "socket.io": "^4.8.3",
-    "undici": "^6.23.0",
+    "undici": "^6.29.1",
     "winston": "^3.19.0"
   },
   "devDependencies": {
