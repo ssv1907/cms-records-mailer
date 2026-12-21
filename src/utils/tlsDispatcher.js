@@ -14,7 +14,7 @@ import { fileURLToPath } from 'url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const certsDir = path.join(__dirname, '../../certs')
 
-const caFiles = [fs.readFileSync(path.join(certsDir, 'root-ca.pem')), fs.readFileSync(path.join(certsDir, 'intermediate-1.pem')), fs.readFileSync(path.join(certsDir, 'intermediate-2.pem'))]
+const caFiles = [fs.readFileSync(path.join(certsDir, 'root-ca.crt')), fs.readFileSync(path.join(certsDir, 'intermediate-1.crt')), fs.readFileSync(path.join(certsDir, 'intermediate-2.crt'))]
 
 // Configure global Undici HTTP/HTTPS dispatcher with corporate CA chain and keep-alive pooling
 setGlobalDispatcher(

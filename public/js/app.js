@@ -66,7 +66,7 @@ window.syncTableViewportBudget = function syncTableViewportBudget({ isResize = f
   const tbodyRect = tbody.getBoundingClientRect()
   const avgRowHeight = tbodyRect.height / rows.length
 
-  rows.forEach((tr, idx) => tr.classList.toggle('hidden', hiddenStates[idx]))
+  rows.forEach((tr, idx) => tr.classList.toggle('hidden', hiddenStates.at(idx)))
 
   if (avgRowHeight <= 0) return
 
@@ -81,7 +81,8 @@ window.syncTableViewportBudget = function syncTableViewportBudget({ isResize = f
   const prevCookie = document.cookie
     .split('; ')
     .find((c) => c.startsWith(`${cookieKey}=`))
-    ?.split('=')[1]
+    ?.split('=')
+    .at(1)
 
   document.cookie = `${cookieKey}=${fitCount}; path=/; max-age=31536000; samesite=lax`
 
@@ -98,7 +99,6 @@ window.syncTableViewportBudget = function syncTableViewportBudget({ isResize = f
     window.location.reload()
   }
 }
-
 async function initApp() {
   await loadClientLocale()
 
@@ -152,14 +152,21 @@ async function initApp() {
     const { action, id, tab } = actionBtn.dataset
 
     switch (action) {
-      case 'toggle-ai':
+      case 'toggle-ai': {
         actionBtn.disabled = true
-        fetch('/api/toggle-ai', { method: 'POST' })
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+        fetch('/api/toggle-ai', {
+          method: 'POST',
+          headers: {
+            'x-csrf-token': csrfToken,
+          },
+        })
           .catch(() => {})
           .finally(() => {
             actionBtn.disabled = false
           })
         break
+      }
       case 'resend-mail':
         if (id) window.resendMail?.(id, actionBtn)
         break

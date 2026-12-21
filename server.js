@@ -18,6 +18,8 @@ import { Eta } from 'eta'
 import { startHealthCheck } from './src/services/healthCheck.js'
 import { startAiHealthCheck, aiStatusState } from './src/services/aiHealthCheck.js'
 import session from 'express-session'
+import cookieParser from 'cookie-parser'
+import { doubleCsrf } from 'csrf-csrf'
 import { auditMiddleware } from './src/utils/auditMiddleware.js'
 import { initCronJobs } from './src/utils/cronScheduler.js'
 import { i18nMiddleware } from './src/utils/i18n.js'
@@ -52,9 +54,10 @@ app.engine('html', (filePath, options, callback) => {
 app.set('views', viewsDir)
 app.set('view engine', 'html')
 
-// Static assets, form parsing, and session management
+// Static assets, form parsing, cookies, and session management
 app.use(express.static('public'))
 app.use(express.urlencoded({ extended: true }))
+app.use(cookieParser())
 
 app.use(
   session({
@@ -62,11 +65,32 @@ app.use(
     resave: false,
     saveUninitialized: false,
     cookie: {
-      secure: false,
+      httpOnly: true,
+      secure: true,
+      sameSite: 'lax',
       maxAge: 8 * 60 * 60 * 1000, // 8 hours
     },
   }),
 )
+
+// Configure CSRF protection middleware for session-based Web UI
+const { doubleCsrfProtection, generateCsrfToken } = doubleCsrf({
+  getSecret: () => process.env.SESSION_SECRET || 'cms-recorder-secret-key-2026',
+  getSessionIdentifier: (req) => req.session.id,
+  cookieName: '__Host-psifi.x-csrf-token',
+  cookieOptions: {
+    sameSite: 'lax',
+    path: '/',
+    secure: true,
+  },
+  getTokenFromRequest: (req) => req.body?._csrf || req.headers['x-csrf-token'],
+})
+
+app.use(doubleCsrfProtection)
+app.use((req, res, next) => {
+  res.locals.csrfToken = generateCsrfToken(req, res)
+  next()
+})
 
 // Expose current AI service health status to all Eta templates
 app.use((req, res, next) => {

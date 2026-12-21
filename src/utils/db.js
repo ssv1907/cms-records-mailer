@@ -34,6 +34,16 @@ export const mongoClient = new MongoClient(MONGO_URI, {
 let dbCollection = null
 
 /**
+ * Escapes special regular expression characters in a string to prevent ReDoS/injection.
+ *
+ * @param {string} value - Raw user input string.
+ * @returns {string} Escaped string safe for use in RegExp.
+ */
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/**
  * Initializes the MongoDB connection and binds the `history` collection.
  *
  * @returns {Promise<void>}
@@ -77,7 +87,6 @@ export async function isMongoAlive() {
     return false
   }
 }
-
 /**
  * Calculates how many days remain before a recording expires under the 30-day retention policy.
  *
@@ -157,7 +166,8 @@ export async function getPaginatedHistory({ search = '', page = 1, limit = 20 } 
   try {
     const query = {}
     if (search.trim()) {
-      const searchRegex = new RegExp(search.trim(), 'i')
+      const safeSearch = escapeRegExp(search.trim())
+      const searchRegex = new RegExp(safeSearch, 'i')
       query.$or = [{ name: searchRegex }, { recipient: searchRegex }]
     }
 

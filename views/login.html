@@ -66,6 +66,8 @@
 
       <!-- Administrator login form -->
       <form action="/login" method="POST" class="space-y-4">
+        <input type="hidden" name="_csrf" value="<%= it.csrfToken %>" />
+
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5"><%= it.t('login.username') %></label>
           <div class="relative">
