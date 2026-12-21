@@ -14,9 +14,8 @@ certs/*.pfx
 certs/*.p12
 
 # Runtime logs & temporary reports
-logs/
 *.log
-check-repo.js
+
 
 # Temporary media & AI processing artifacts
 *.tmp.mp4

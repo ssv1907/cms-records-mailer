@@ -19,7 +19,7 @@ import { startHealthCheck } from './src/services/healthCheck.js'
 import { startAiHealthCheck, aiStatusState } from './src/services/aiHealthCheck.js'
 import session from 'express-session'
 import cookieParser from 'cookie-parser'
-import { doubleCsrf } from 'csrf-csrf'
+import lusca from 'lusca'
 import { auditMiddleware } from './src/utils/auditMiddleware.js'
 import { initCronJobs } from './src/utils/cronScheduler.js'
 import { i18nMiddleware } from './src/utils/i18n.js'
@@ -56,8 +56,8 @@ app.set('view engine', 'html')
 
 // Static assets, form parsing, cookies, and session management
 app.use(express.static('public'))
-app.use(express.urlencoded({ extended: true }))
 app.use(cookieParser())
+app.use(express.urlencoded({ extended: true }))
 
 app.use(
   session({
@@ -73,24 +73,7 @@ app.use(
   }),
 )
 
-// Configure CSRF protection middleware for session-based Web UI
-const { doubleCsrfProtection, generateCsrfToken } = doubleCsrf({
-  getSecret: () => process.env.SESSION_SECRET || 'cms-recorder-secret-key-2026',
-  getSessionIdentifier: (req) => req.session.id,
-  cookieName: '__Host-psifi.x-csrf-token',
-  cookieOptions: {
-    sameSite: 'lax',
-    path: '/',
-    secure: true,
-  },
-  getTokenFromRequest: (req) => req.body?._csrf || req.headers['x-csrf-token'],
-})
-
-app.use(doubleCsrfProtection)
-app.use((req, res, next) => {
-  res.locals.csrfToken = generateCsrfToken(req, res)
-  next()
-})
+app.use(lusca.csrf())
 
 // Expose current AI service health status to all Eta templates
 app.use((req, res, next) => {
